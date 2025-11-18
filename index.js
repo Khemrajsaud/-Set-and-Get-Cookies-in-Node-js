@@ -1,20 +1,27 @@
-import { MongoClient } from "mongodb";
-const url = "mongodb+srv://khemrajsaud56_db_user:WXwgOICD9XRqzraa@cluster0.xu0qm0s.mongodb.net/?appName=Cluster0";
-const database = "college";
-const collection = "students";
-const client = new MongoClient(url);
-client.connect().then(()=>{
-    console.log(".....connect........");
-    
+import express from "express";
+
+const app = express();
+
+app.use(express.urlencoded({extended:true}))
+
+app.set("view engine", "ejs")
+
+app.get("/login", (req,res)=>{
+    res.render("login")
 })
 
+app.post("/profile", (req,res)=>{
+    res.setHeader('set-cookie', "login=true")
+    res.setHeader('set-cookie', "name="+req.body.name)
+    res.render("profile")
+})
+app.get("/", (req,res)=>{
 
-async function dbConnection(){
-    const db = client.db(database);
-    const collectResult = db.collection(collection);
-    const result = await collectResult.find().toArray();
-    console.log(result);
+    let cookieData = req.get('cookie')
+    cookieData = cookieData.split(";")
+     cookieData = cookieData[1].split("=")
+    console.log(cookieData);
     
-
-}
-dbConnection()
+    res.render('home', {name:cookieData[1]})
+})
+app.listen(3200);
