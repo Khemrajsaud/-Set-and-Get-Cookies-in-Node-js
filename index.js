@@ -1,36 +1,20 @@
-import express from "express";
-import multer from "multer";
-
-const app = express();
-
-
-const storage = multer.diskStorage({destination:function (req,file,cb){
-    cb(null,'upload')
-},
-filename:function (req,file,cb){
-    cb(null,file.originalname)
-},
-
-})
-const upload = multer({storage})
-
-
-app.get("/", (req,res)=>{
-    res.send(`
-        <form action='/upload' method="post" enctype="multipart/form-data">
-        <input type="file" name="myfile" />
-        <button> Upload file </button>
-        
-        
-        </form>
-        `)
+import { MongoClient } from "mongodb";
+const url = "mongodb+srv://khemrajsaud56_db_user:WXwgOICD9XRqzraa@cluster0.xu0qm0s.mongodb.net/?appName=Cluster0";
+const database = "college";
+const collection = "students";
+const client = new MongoClient(url);
+client.connect().then(()=>{
+    console.log(".....connect........");
+    
 })
 
-app.post("/upload", upload.single('myfile'), (req,res)=>{
-    res.send({
-        message: 'file upload',
-        info: req.file
-    })
-})
 
-app.listen(3200);
+async function dbConnection(){
+    const db = client.db(database);
+    const collectResult = db.collection(collection);
+    const result = await collectResult.find().toArray();
+    console.log(result);
+    
+
+}
+dbConnection()
